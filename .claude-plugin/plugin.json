@@ -1,0 +1,9 @@
+{
+  "name": "afterglow",
+  "version": "0.1.0",
+  "description": "A live dot-matrix dashboard of your Claude Code session: repo map, live feed, counters, latency, agents. Zero tokens, no network, read-only.",
+  "author": { "name": "Viacheslav Yefimenko" },
+  "license": "MIT",
+  "keywords": ["dashboard", "panel", "visualization", "dot-matrix", "telemetry"],
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "afterglow",
+  "owner": {
+    "name": "Viacheslav Yefimenko"
+  },
+  "metadata": {
+    "description": "afterglow: a live dashboard and tmux cockpit for Claude Code sessions."
+  },
+  "plugins": [
+    {
+      "name": "afterglow",
+      "source": "./",
+      "description": "A live dot-matrix dashboard of your Claude Code session."
+    }
+  ]
+}
