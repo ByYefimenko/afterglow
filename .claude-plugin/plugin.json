@@ -1,10 +1,12 @@
 {
   "name": "afterglow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "See where Claude works. Fence where it shouldn't. A live repo map, a task fence and a loop signal inside Claude Code.",
   "author": {
     "name": "Viacheslav Yefimenko"
   },
+  "homepage": "https://github.com/ByYefimenko/afterglow",
+  "repository": "https://github.com/ByYefimenko/afterglow",
   "license": "MIT",
   "keywords": [
     "fence",

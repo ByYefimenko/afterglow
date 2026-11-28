@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="746" viewBox="0 0 1060 746" role="img" aria-label="afterglow inside Claude Code: chat on the left, the panel with the repo map, the fence and a loop signal on the right">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#191919"/></linearGradient></defs>
+<rect x="0.5" y="0.5" width="1059" height="745" rx="12" fill="url(#g)" stroke="#333"/>
+<circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+<text x="530" y="24" fill="#7a7a7a" font-size="12" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">~/work/app — claude</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" xml:space="preserve">
+<text x="484.0" y="54.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="54.0" fill="#f2f2f2" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">A</text>
+<text x="509.2" y="54.0" fill="#dbdbdb" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">F</text>
+<text x="517.6" y="54.0" fill="#c5c5c5" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">T</text>
+<text x="526.0" y="54.0" fill="#aeaeae" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">E</text>
+<text x="534.4" y="54.0" fill="#979797" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">R</text>
+<text x="542.8" y="54.0" fill="#808080" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">G</text>
+<text x="551.2" y="54.0" fill="#6a6a6a" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">L</text>
+<text x="559.6" y="54.0" fill="#535353" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">O</text>
+<text x="568.0" y="54.0" fill="#3c3c3c" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">W</text>
+<text x="593.2" y="54.0" fill="#ffffff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="610.0" y="54.0" fill="#ffffff" textLength="58.8" lengthAdjust="spacingAndGlyphs">WORKING</text>
+<text x="685.6" y="54.0" fill="#f5a524" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">↻</text>
+<text x="702.4" y="54.0" fill="#f5a524" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">loop</text>
+<text x="744.4" y="54.0" fill="#f5a524" font-weight="700" textLength="16.8" lengthAdjust="spacingAndGlyphs">×3</text>
+<text x="946.0" y="54.0" fill="#9b9b9b" textLength="67.2" lengthAdjust="spacingAndGlyphs">00:12:34</text>
+<text x="30.4" y="73.0" fill="#9b9b9b" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</text>
+<text x="47.2" y="73.0" fill="#e8e8e8" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">make</text>
+<text x="89.2" y="73.0" fill="#e8e8e8" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</text>
+<text x="122.8" y="73.0" fill="#e8e8e8" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">Tabs</text>
+<text x="164.8" y="73.0" fill="#e8e8e8" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs">variant</text>
+<text x="232.0" y="73.0" fill="#e8e8e8" font-weight="700" textLength="42.0" lengthAdjust="spacingAndGlyphs">match</text>
+<text x="282.4" y="73.0" fill="#e8e8e8" font-weight="700" textLength="50.4" lengthAdjust="spacingAndGlyphs">Button</text>
+<text x="484.0" y="73.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="492.4" y="73.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">FENCE</text>
+<text x="551.2" y="73.0" fill="#e8e8e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">src/ui</text>
+<text x="610.0" y="73.0" fill="#e8e8e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="626.8" y="73.0" fill="#e8e8e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">tests/ui</text>
+<text x="912.4" y="73.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">✕</text>
+<text x="929.2" y="73.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="946.0" y="73.0" fill="#ff5f57" textLength="58.8" lengthAdjust="spacingAndGlyphs">blocked</text>
+<text x="484.0" y="92.0" fill="#3c3c3c" textLength="25.2" lengthAdjust="spacingAndGlyphs">│──</text>
+<text x="517.6" y="92.0" fill="#9b9b9b" font-weight="700" textLength="25.2" lengthAdjust="spacingAndGlyphs">MAP</text>
+<text x="551.2" y="92.0" fill="#3c3c3c" textLength="462.0" lengthAdjust="spacingAndGlyphs">───────────────────────────────────────────────────────</text>
+<text x="30.4" y="111.0" fill="#e8e8e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.2" y="111.0" fill="#e8e8e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">Updating</text>
+<text x="122.8" y="111.0" fill="#e8e8e8" textLength="33.6" lengthAdjust="spacingAndGlyphs">Tabs</text>
+<text x="164.8" y="111.0" fill="#e8e8e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</text>
+<text x="190.0" y="111.0" fill="#e8e8e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</text>
+<text x="223.6" y="111.0" fill="#e8e8e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">new</text>
+<text x="257.2" y="111.0" fill="#e8e8e8" textLength="58.8" lengthAdjust="spacingAndGlyphs">variant</text>
+<text x="324.4" y="111.0" fill="#e8e8e8" textLength="33.6" lengthAdjust="spacingAndGlyphs">API.</text>
+<text x="484.0" y="111.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="111.0" fill="#5a5a5a" textLength="16.8" lengthAdjust="spacingAndGlyphs">./</text>
+<text x="526.0" y="111.0" fill="#5a5a5a" textLength="50.4" lengthAdjust="spacingAndGlyphs">(root)</text>
+<text x="584.8" y="111.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="601.6" y="111.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="979.6" y="111.0" fill="#5a5a5a" textLength="25.2" lengthAdjust="spacingAndGlyphs">out</text>
+<text x="484.0" y="130.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="130.0" fill="#5a5a5a" textLength="58.8" lengthAdjust="spacingAndGlyphs">config/</text>
+<text x="584.8" y="130.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="601.6" y="130.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="618.4" y="130.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="635.2" y="130.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="979.6" y="130.0" fill="#5a5a5a" textLength="25.2" lengthAdjust="spacingAndGlyphs">out</text>
+<text x="30.4" y="149.0" fill="#e8e8e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.2" y="149.0" fill="#e8e8e8" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="89.2" y="149.0" fill="#9b9b9b" textLength="142.8" lengthAdjust="spacingAndGlyphs">src/api/client.ts</text>
+<text x="484.0" y="149.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="149.0" fill="#e8e8e8" textLength="33.6" lengthAdjust="spacingAndGlyphs">src/</text>
+<text x="988.0" y="149.0" fill="#9b9b9b" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</text>
+<text x="47.2" y="168.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">⎿</text>
+<text x="64.0" y="168.0" fill="#ff5f57" textLength="75.6" lengthAdjust="spacingAndGlyphs">afterglow</text>
+<text x="148.0" y="168.0" fill="#ff5f57" textLength="50.4" lengthAdjust="spacingAndGlyphs">fence:</text>
+<text x="206.8" y="168.0" fill="#ff5f57" textLength="142.8" lengthAdjust="spacingAndGlyphs">src/api/client.ts</text>
+<text x="358.0" y="168.0" fill="#ff5f57" textLength="16.8" lengthAdjust="spacingAndGlyphs">is</text>
+<text x="484.0" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="517.6" y="168.0" fill="#5a5a5a" textLength="25.2" lengthAdjust="spacingAndGlyphs">api</text>
+<text x="584.8" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="601.6" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="618.4" y="168.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">✕</text>
+<text x="635.2" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="652.0" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="668.8" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="685.6" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="702.4" y="168.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="979.6" y="168.0" fill="#5a5a5a" textLength="25.2" lengthAdjust="spacingAndGlyphs">out</text>
+<text x="64.0" y="187.0" fill="#ff5f57" textLength="58.8" lengthAdjust="spacingAndGlyphs">outside</text>
+<text x="131.2" y="187.0" fill="#ff5f57" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</text>
+<text x="164.8" y="187.0" fill="#ff5f57" textLength="50.4" lengthAdjust="spacingAndGlyphs">task's</text>
+<text x="223.6" y="187.0" fill="#ff5f57" textLength="58.8" lengthAdjust="spacingAndGlyphs">folders</text>
+<text x="290.8" y="187.0" fill="#ff5f57" textLength="67.2" lengthAdjust="spacingAndGlyphs">(src/ui,</text>
+<text x="484.0" y="187.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="517.6" y="187.0" fill="#e8e8e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">ui</text>
+<text x="584.8" y="187.0" fill="#ffffff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="601.6" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="618.4" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="635.2" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="652.0" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="668.8" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="685.6" y="187.0" fill="#ffffff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="702.4" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="719.2" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="736.0" y="187.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="752.8" y="187.0" fill="#9b9b9b" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<text x="769.6" y="187.0" fill="#9b9b9b" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<text x="988.0" y="187.0" fill="#9b9b9b" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</text>
+<text x="64.0" y="206.0" fill="#ff5f57" textLength="84.0" lengthAdjust="spacingAndGlyphs">tests/ui).</text>
+<text x="484.0" y="206.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="206.0" fill="#e8e8e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">tests/</text>
+<text x="988.0" y="206.0" fill="#9b9b9b" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</text>
+<text x="484.0" y="225.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="517.6" y="225.0" fill="#e8e8e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">ui</text>
+<text x="584.8" y="225.0" fill="#ffffff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="601.6" y="225.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="618.4" y="225.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="635.2" y="225.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="652.0" y="225.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="988.0" y="225.0" fill="#9b9b9b" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</text>
+<text x="30.4" y="244.0" fill="#e8e8e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.2" y="244.0" fill="#e8e8e8" textLength="58.8" lengthAdjust="spacingAndGlyphs">Keeping</text>
+<text x="114.4" y="244.0" fill="#e8e8e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">the</text>
+<text x="148.0" y="244.0" fill="#e8e8e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">change</text>
+<text x="206.8" y="244.0" fill="#e8e8e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">inside</text>
+<text x="265.6" y="244.0" fill="#e8e8e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">src/ui</text>
+<text x="324.4" y="244.0" fill="#e8e8e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">instead.</text>
+<text x="484.0" y="244.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="244.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="517.6" y="244.0" fill="#9b9b9b" textLength="75.6" lengthAdjust="spacingAndGlyphs">untouched</text>
+<text x="610.0" y="244.0" fill="#9b9b9b" textLength="8.4" lengthAdjust="spacingAndGlyphs">○</text>
+<text x="626.8" y="244.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">read</text>
+<text x="677.2" y="244.0" fill="#ffffff" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="694.0" y="244.0" fill="#9b9b9b" textLength="50.4" lengthAdjust="spacingAndGlyphs">edited</text>
+<text x="761.2" y="244.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">✕</text>
+<text x="778.0" y="244.0" fill="#9b9b9b" textLength="58.8" lengthAdjust="spacingAndGlyphs">blocked</text>
+<text x="484.0" y="263.0" fill="#3c3c3c" textLength="25.2" lengthAdjust="spacingAndGlyphs">│──</text>
+<text x="517.6" y="263.0" fill="#9b9b9b" font-weight="700" textLength="67.2" lengthAdjust="spacingAndGlyphs">ACTIVITY</text>
+<text x="593.2" y="263.0" fill="#3c3c3c" textLength="420.0" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────</text>
+<text x="30.4" y="282.0" fill="#e8e8e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.2" y="282.0" fill="#e8e8e8" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="89.2" y="282.0" fill="#9b9b9b" textLength="25.2" lengthAdjust="spacingAndGlyphs">npm</text>
+<text x="122.8" y="282.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</text>
+<text x="164.8" y="282.0" fill="#9b9b9b" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="190.0" y="282.0" fill="#9b9b9b" textLength="58.8" lengthAdjust="spacingAndGlyphs">ui/Tabs</text>
+<text x="484.0" y="282.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="282.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:58</text>
+<text x="551.2" y="282.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Grep</text>
+<text x="610.0" y="282.0" fill="#e8e8e8" textLength="67.2" lengthAdjust="spacingAndGlyphs">variant=</text>
+<text x="971.2" y="282.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.1s</text>
+<text x="47.2" y="301.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">⎿</text>
+<text x="64.0" y="301.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="80.8" y="301.0" fill="#ff5f57" textLength="50.4" lengthAdjust="spacingAndGlyphs">failed</text>
+<text x="139.6" y="301.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="156.4" y="301.0" fill="#ff5f57" textLength="33.6" lengthAdjust="spacingAndGlyphs">Tabs</text>
+<text x="198.4" y="301.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</text>
+<text x="215.2" y="301.0" fill="#ff5f57" textLength="42.0" lengthAdjust="spacingAndGlyphs">keeps</text>
+<text x="265.6" y="301.0" fill="#ff5f57" textLength="42.0" lengthAdjust="spacingAndGlyphs">focus</text>
+<text x="316.0" y="301.0" fill="#ff5f57" textLength="16.8" lengthAdjust="spacingAndGlyphs">on</text>
+<text x="341.2" y="301.0" fill="#ff5f57" textLength="50.4" lengthAdjust="spacingAndGlyphs">switch</text>
+<text x="484.0" y="301.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="301.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:58</text>
+<text x="551.2" y="301.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Read</text>
+<text x="610.0" y="301.0" fill="#e8e8e8" textLength="126.0" lengthAdjust="spacingAndGlyphs">src/ui/theme.ts</text>
+<text x="971.2" y="301.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.1s</text>
+<text x="30.4" y="320.0" fill="#e8e8e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.2" y="320.0" fill="#e8e8e8" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="89.2" y="320.0" fill="#9b9b9b" textLength="126.0" lengthAdjust="spacingAndGlyphs">src/ui/Tabs.tsx</text>
+<text x="484.0" y="320.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="320.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:58</text>
+<text x="551.2" y="320.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Read</text>
+<text x="610.0" y="320.0" fill="#e8e8e8" textLength="134.4" lengthAdjust="spacingAndGlyphs">src/ui/tokens.ts</text>
+<text x="971.2" y="320.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.0s</text>
+<text x="30.4" y="339.0" fill="#e8e8e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.2" y="339.0" fill="#e8e8e8" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="89.2" y="339.0" fill="#9b9b9b" textLength="25.2" lengthAdjust="spacingAndGlyphs">npm</text>
+<text x="122.8" y="339.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</text>
+<text x="164.8" y="339.0" fill="#9b9b9b" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="190.0" y="339.0" fill="#9b9b9b" textLength="58.8" lengthAdjust="spacingAndGlyphs">ui/Tabs</text>
+<text x="484.0" y="339.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="339.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:58</text>
+<text x="551.2" y="339.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="610.0" y="339.0" fill="#e8e8e8" textLength="142.8" lengthAdjust="spacingAndGlyphs">src/ui/Button.tsx</text>
+<text x="971.2" y="339.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.4s</text>
+<text x="47.2" y="358.0" fill="#5a5a5a" textLength="8.4" lengthAdjust="spacingAndGlyphs">⎿</text>
+<text x="64.0" y="358.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="80.8" y="358.0" fill="#ff5f57" textLength="50.4" lengthAdjust="spacingAndGlyphs">failed</text>
+<text x="139.6" y="358.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="156.4" y="358.0" fill="#ff5f57" textLength="33.6" lengthAdjust="spacingAndGlyphs">Tabs</text>
+<text x="198.4" y="358.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</text>
+<text x="215.2" y="358.0" fill="#ff5f57" textLength="42.0" lengthAdjust="spacingAndGlyphs">keeps</text>
+<text x="265.6" y="358.0" fill="#ff5f57" textLength="42.0" lengthAdjust="spacingAndGlyphs">focus</text>
+<text x="316.0" y="358.0" fill="#ff5f57" textLength="16.8" lengthAdjust="spacingAndGlyphs">on</text>
+<text x="341.2" y="358.0" fill="#ff5f57" textLength="50.4" lengthAdjust="spacingAndGlyphs">switch</text>
+<text x="484.0" y="358.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="358.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:58</text>
+<text x="551.2" y="358.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Read</text>
+<text x="610.0" y="358.0" fill="#e8e8e8" textLength="201.6" lengthAdjust="spacingAndGlyphs">tests/ui/Button.test.tsx</text>
+<text x="971.2" y="358.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.1s</text>
+<text x="484.0" y="377.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="377.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:58</text>
+<text x="551.2" y="377.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="610.0" y="377.0" fill="#e8e8e8" textLength="201.6" lengthAdjust="spacingAndGlyphs">tests/ui/Button.test.tsx</text>
+<text x="971.2" y="377.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.3s</text>
+<text x="30.4" y="396.0" fill="#f5a524" textLength="75.6" lengthAdjust="spacingAndGlyphs">afterglow</text>
+<text x="114.4" y="396.0" fill="#f5a524" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="131.2" y="396.0" fill="#f5a524" textLength="8.4" lengthAdjust="spacingAndGlyphs">↻</text>
+<text x="148.0" y="396.0" fill="#f5a524" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="190.0" y="396.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">npm</text>
+<text x="223.6" y="396.0" fill="#f5a524" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</text>
+<text x="265.6" y="396.0" fill="#f5a524" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="290.8" y="396.0" fill="#f5a524" textLength="58.8" lengthAdjust="spacingAndGlyphs">ui/Tabs</text>
+<text x="358.0" y="396.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">×3:</text>
+<text x="484.0" y="396.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="396.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="396.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Read</text>
+<text x="610.0" y="396.0" fill="#e8e8e8" textLength="126.0" lengthAdjust="spacingAndGlyphs">src/ui/Tabs.tsx</text>
+<text x="971.2" y="396.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.1s</text>
+<text x="30.4" y="415.0" fill="#f5a524" textLength="42.0" lengthAdjust="spacingAndGlyphs">going</text>
+<text x="80.8" y="415.0" fill="#f5a524" textLength="16.8" lengthAdjust="spacingAndGlyphs">in</text>
+<text x="106.0" y="415.0" fill="#f5a524" textLength="67.2" lengthAdjust="spacingAndGlyphs">circles?</text>
+<text x="484.0" y="415.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="415.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="415.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="610.0" y="415.0" fill="#e8e8e8" textLength="126.0" lengthAdjust="spacingAndGlyphs">src/ui/Tabs.tsx</text>
+<text x="971.2" y="415.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.4s</text>
+<text x="484.0" y="434.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="434.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="434.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Read</text>
+<text x="610.0" y="434.0" fill="#e8e8e8" textLength="142.8" lengthAdjust="spacingAndGlyphs">src/api/client.ts</text>
+<text x="971.2" y="434.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.1s</text>
+<text x="484.0" y="453.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="453.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="453.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="610.0" y="453.0" fill="#ff5f57" textLength="142.8" lengthAdjust="spacingAndGlyphs">src/api/client.ts</text>
+<text x="946.0" y="453.0" fill="#ff5f57" textLength="8.4" lengthAdjust="spacingAndGlyphs">✕</text>
+<text x="962.8" y="453.0" fill="#ff5f57" textLength="42.0" lengthAdjust="spacingAndGlyphs">fence</text>
+<text x="484.0" y="472.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="472.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="472.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="610.0" y="472.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">npm</text>
+<text x="643.6" y="472.0" fill="#f5a524" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</text>
+<text x="685.6" y="472.0" fill="#f5a524" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="710.8" y="472.0" fill="#f5a524" textLength="58.8" lengthAdjust="spacingAndGlyphs">ui/Tabs</text>
+<text x="962.8" y="472.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">error</text>
+<text x="484.0" y="491.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="491.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="491.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="610.0" y="491.0" fill="#e8e8e8" textLength="126.0" lengthAdjust="spacingAndGlyphs">src/ui/Tabs.tsx</text>
+<text x="971.2" y="491.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.4s</text>
+<text x="484.0" y="510.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="510.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="510.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="610.0" y="510.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">npm</text>
+<text x="643.6" y="510.0" fill="#f5a524" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</text>
+<text x="685.6" y="510.0" fill="#f5a524" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="710.8" y="510.0" fill="#f5a524" textLength="58.8" lengthAdjust="spacingAndGlyphs">ui/Tabs</text>
+<text x="962.8" y="510.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">error</text>
+<text x="484.0" y="529.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="529.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="529.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Edit</text>
+<text x="610.0" y="529.0" fill="#e8e8e8" textLength="126.0" lengthAdjust="spacingAndGlyphs">src/ui/Tabs.tsx</text>
+<text x="971.2" y="529.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">0.4s</text>
+<text x="484.0" y="548.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="548.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">11:59</text>
+<text x="551.2" y="548.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="610.0" y="548.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">npm</text>
+<text x="643.6" y="548.0" fill="#f5a524" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</text>
+<text x="685.6" y="548.0" fill="#f5a524" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="710.8" y="548.0" fill="#f5a524" textLength="58.8" lengthAdjust="spacingAndGlyphs">ui/Tabs</text>
+<text x="962.8" y="548.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">error</text>
+<text x="484.0" y="567.0" fill="#3c3c3c" textLength="25.2" lengthAdjust="spacingAndGlyphs">│──</text>
+<text x="517.6" y="567.0" fill="#9b9b9b" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs">SESSION</text>
+<text x="584.8" y="567.0" fill="#3c3c3c" textLength="428.4" lengthAdjust="spacingAndGlyphs">───────────────────────────────────────────────────</text>
+<text x="484.0" y="586.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="586.0" fill="#9b9b9b" textLength="25.2" lengthAdjust="spacingAndGlyphs">ctx</text>
+<text x="534.4" y="586.0" fill="#e8e8e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">38%</text>
+<text x="568.0" y="586.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="584.8" y="586.0" fill="#e8e8e8" textLength="50.4" lengthAdjust="spacingAndGlyphs">~$0.84</text>
+<text x="643.6" y="586.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="660.4" y="586.0" fill="#e8e8e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">16</text>
+<text x="685.6" y="586.0" fill="#9b9b9b" textLength="42.0" lengthAdjust="spacingAndGlyphs">calls</text>
+<text x="736.0" y="586.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="752.8" y="586.0" fill="#9b9b9b" textLength="16.8" lengthAdjust="spacingAndGlyphs">5h</text>
+<text x="778.0" y="586.0" fill="#e8e8e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">27%</text>
+<text x="484.0" y="605.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="500.8" y="605.0" fill="#8f9bff" textLength="16.8" lengthAdjust="spacingAndGlyphs">f:</text>
+<text x="526.0" y="605.0" fill="#9b9b9b" textLength="58.8" lengthAdjust="spacingAndGlyphs">unfence</text>
+<text x="593.2" y="605.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="610.0" y="605.0" fill="#8f9bff" textLength="16.8" lengthAdjust="spacingAndGlyphs">m:</text>
+<text x="635.2" y="605.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">mode</text>
+<text x="677.2" y="605.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="694.0" y="605.0" fill="#9b9b9b" textLength="25.2" lengthAdjust="spacingAndGlyphs">esc</text>
+<text x="22.0" y="624.0" fill="#3c3c3c" textLength="1016.4" lengthAdjust="spacingAndGlyphs">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="30.4" y="643.0" fill="#ffffff" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.2" y="643.0" fill="#ffffff" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs">WORKING</text>
+<text x="122.8" y="643.0" fill="#9b9b9b" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="164.8" y="643.0" fill="#e8e8e8" textLength="25.2" lengthAdjust="spacingAndGlyphs">npm</text>
+<text x="198.4" y="643.0" fill="#e8e8e8" textLength="33.6" lengthAdjust="spacingAndGlyphs">test</text>
+<text x="240.4" y="643.0" fill="#e8e8e8" textLength="16.8" lengthAdjust="spacingAndGlyphs">--</text>
+<text x="265.6" y="643.0" fill="#e8e8e8" textLength="58.8" lengthAdjust="spacingAndGlyphs">ui/Tabs</text>
+<text x="341.2" y="643.0" fill="#3c3c3c" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="366.4" y="643.0" fill="#f5a524" font-weight="700" textLength="8.4" lengthAdjust="spacingAndGlyphs">↻</text>
+<text x="383.2" y="643.0" fill="#f5a524" font-weight="700" textLength="33.6" lengthAdjust="spacingAndGlyphs">loop</text>
+<text x="425.2" y="643.0" fill="#f5a524" textLength="33.6" lengthAdjust="spacingAndGlyphs">Bash</text>
+<text x="467.2" y="643.0" fill="#f5a524" textLength="16.8" lengthAdjust="spacingAndGlyphs">×3</text>
+<text x="22.0" y="662.0" fill="#3c3c3c" textLength="1016.4" lengthAdjust="spacingAndGlyphs">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="30.4" y="681.0" fill="#9b9b9b" textLength="8.4" lengthAdjust="spacingAndGlyphs">›</text>
+<text x="22.0" y="700.0" fill="#3c3c3c" textLength="1016.4" lengthAdjust="spacingAndGlyphs">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="30.4" y="719.0" fill="#f5a524" textLength="84.0" lengthAdjust="spacingAndGlyphs">afterglow:</text>
+<text x="122.8" y="719.0" fill="#f5a524" textLength="42.0" lengthAdjust="spacingAndGlyphs">fence</text>
+<text x="173.2" y="719.0" fill="#f5a524" textLength="50.4" lengthAdjust="spacingAndGlyphs">src/ui</text>
+<text x="232.0" y="719.0" fill="#f5a524" textLength="67.2" lengthAdjust="spacingAndGlyphs">tests/ui</text>
+<text x="307.6" y="719.0" fill="#f5a524" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="324.4" y="719.0" fill="#f5a524" textLength="33.6" lengthAdjust="spacingAndGlyphs">Opus</text>
+<text x="366.4" y="719.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">5.5</text>
+<text x="400.0" y="719.0" fill="#f5a524" textLength="8.4" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="416.8" y="719.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">ctx</text>
+<text x="450.4" y="719.0" fill="#f5a524" textLength="25.2" lengthAdjust="spacingAndGlyphs">38%</text>
+</g>
+</svg>
