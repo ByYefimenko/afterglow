@@ -7,7 +7,6 @@ import type { Register, Timer } from 'claude-code'
 
 import type { AfterglowMode, AfterglowSession } from '../types'
 
-import { DEMO_REPO, insideSteps, startDemo } from './demo'
 import { bandLine, frame, statusText } from './frame'
 import type { Usage } from './frame'
 import { isMapMoving, mapCells } from './map'
@@ -24,11 +23,9 @@ const TITLE = 'afterglow'
 const REDRAW_EVERY = 3 // full redraws at most one in three frames: < 10 a second
 const CLOCK_EVERY = Math.round(1000 / MOTION.frameMs) // the header clock, once a second
 const SAVE_EVERY = 90 // the session is kept for a reload every few seconds
-const DEMO_ROOT = '/demo'
 
 const tick = atom({ plugin: 'afterglow', key: 'tick' } as const, 0)
 const modeAtom = atom({ plugin: 'afterglow', key: 'mode' } as const, 'mono' as AfterglowMode)
-const demoAtom = atom({ plugin: 'afterglow', key: 'isDemo' } as const, false)
 const workingAtom = atom({ plugin: 'afterglow', key: 'isWorking' } as const, false)
 const fenceAtom = atom({ plugin: 'afterglow', key: 'fence' } as const, [] as string[])
 const saved = atom({ plugin: 'afterglow', key: 'saved' } as const, newSession(0), { shape: 'session-2' })
@@ -41,20 +38,15 @@ export const register: Register = on => {
   let tmp: string | undefined
   let repo: string[] = []
   let real: AfterglowSession = newSession(Date.now())
-  let demo: AfterglowSession | null = null
-  let isDemoWorking = false
-  let stopDemo: (() => void) | null = null
   let usage: Usage = {}
   let model = ''
   let mounted: { map: MapLayout | null; isPulsing: boolean; mode: AfterglowMode } | null = null
   let isDirty = false
   let isUnsaved = false
 
-  /** What session.start wires to the engine: the frame loop, the demo and the fence. */
-  let ctl: { kick(): void; setDemo(isOn: boolean): Promise<void>; setFence(folders: string[]): Promise<void>; status(): void } | null = null
+  /** What session.start wires to the engine: the frame loop and the fence. */
+  let ctl: { kick(): void; setFence(folders: string[]): Promise<void>; status(): void } | null = null
 
-  const active = () => demo ?? real
-  const activeRepo = () => (demo !== null ? DEMO_REPO : repo)
   /** Repo-relative folders that Edit, Write and NotebookEdit must stay inside. */
   let fence: readonly string[] = []
 
@@ -110,10 +102,10 @@ export const register: Register = on => {
       frameNo++
       const now = Date.now()
       const m = mounted
-      const isWorking = isDemoWorking || workingNow
-      const isMoving = isMapMoving(active(), now)
+      const isWorking = workingNow
+      const isMoving = isMapMoving(real, now)
       if (m !== null && m.map !== null && (isMoving || wasMoving)) {
-        const cells = mapCells(m.map, active().files, now, PALETTES[m.mode]).encode()
+        const cells = mapCells(m.map, real.files, now, PALETTES[m.mode]).encode()
         void $.ui.blit({ requestId: PANE, key: MAP_KEY, cells }).then(r => {
           if ('deny' in r && r.deny !== undefined) blitDenied()
         }, blitDenied)
@@ -145,35 +137,6 @@ export const register: Register = on => {
       }
     }
 
-    const setDemo = async (isOn: boolean) => {
-      stopDemo?.()
-      stopDemo = null
-      demo = null
-      isDemoWorking = false
-      if (isOn) {
-        const s = newSession(Date.now())
-        demo = s
-        stopDemo = startDemo(
-          {
-            begin: c => safely(() => beginCall(s, { ...c, at: Date.now(), cwd: DEMO_ROOT, home, tmp, agent: null })),
-            end: c =>
-              safely(() => endCall(s, { ...c, at: Date.now() - c.ms, isBlocked: fenceDenies(c.tool, c.input, DEMO_ROOT) !== null })),
-            working: isOn => {
-              isDemoWorking = isOn
-            },
-          },
-          (ms, fn) =>
-            $.clock.after(ms, () => {
-              fn()
-              changed(false)
-            }),
-          insideSteps(DEMO_ROOT),
-        )
-      }
-      await update($, demoAtom, () => isOn)
-      changed(false)
-    }
-
     const status = () => $.ui.status(statusText(fence, model, usage.ctx))
 
     const setFence = async (folders: string[]) => {
@@ -189,7 +152,6 @@ export const register: Register = on => {
       kick: () => {
         if (loop === null) loop = $.clock.every(MOTION.frameMs, step)
       },
-      setDemo,
       setFence,
       status,
     }
@@ -197,8 +159,7 @@ export const register: Register = on => {
     try {
       await $.command.register({
         name: 'afterglow',
-        description: 'Open the afterglow panel: repo map, activity, session (demo · stop)',
-        argumentHint: '[demo|stop]',
+        description: 'Open the afterglow panel: repo map, activity, session',
         immediate: true,
       })
       await $.command.register({
@@ -221,7 +182,6 @@ export const register: Register = on => {
       model = await $.session.model()
       const stored = await $.store.get('mode')
       if (stored === 'mono' || stored === 'amber' || stored === 'green') await update($, modeAtom, () => stored)
-      if (await read($, demoAtom)) await setDemo(true)
     } catch {
       // A failed restore leaves a fresh session.
     }
@@ -280,15 +240,10 @@ export const register: Register = on => {
 
   on('command.run', { command: 'afterglow' }, async ($, e) => {
     const args = e.args.trim().toLowerCase()
-    if (args === 'demo') await ctl?.setDemo(true)
-    else if (args === 'stop') await ctl?.setDemo(false)
-    else if (args !== '') {
-      return { text: 'afterglow · /afterglow, /afterglow demo, /afterglow stop', isTextDisplayOnly: true }
-    }
+    if (args !== '') return { text: 'afterglow · /afterglow opens the panel', isTextDisplayOnly: true }
     const placed = await $.ui.open({ id: PANE, title: TITLE, focus: true, closeOnEscape: true })
-    const note = args === 'demo' ? ' · demo running' : args === 'stop' ? ' · demo stopped' : ''
     return {
-      text: placed.isPlaced ? `afterglow · panel open${note}` : `afterglow · ${placed.reason}`,
+      text: placed.isPlaced ? 'afterglow · panel open' : `afterglow · ${placed.reason}`,
       isTextDisplayOnly: true,
     }
   })
@@ -307,7 +262,7 @@ export const register: Register = on => {
     if (folders.length === 0) return { text: `fence · no folder inside the repo in "${args}"`, isTextDisplayOnly: true }
     await ctl?.setFence(folders)
     const missing = folders.filter(p => !repo.some(f => f.startsWith(`${p}/`)))
-    const note = missing.length > 0 && demo === null ? ` · not in the repo yet: ${missing.join(', ')}` : ''
+    const note = missing.length > 0 ? ` · not in the repo yet: ${missing.join(', ')}` : ''
     return { text: `fence ✓ ${folders.join(' · ')} · edits elsewhere are refused${note}`, isTextDisplayOnly: true }
   })
 
@@ -345,8 +300,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     await read($, tick)
     const mode = await read($, modeAtom)
-    const isDemo = await read($, demoAtom)
-    const isWorking = (await read($, workingAtom)) || isDemoWorking
+    const isWorking = await read($, workingAtom)
     const now = Date.now()
 
     let kit: Kit
@@ -358,30 +312,27 @@ export const register: Register = on => {
       kit = { Box, Text, Button }
     }
     const f = frame({
-      session: active(),
-      repo: activeRepo(),
+      session: real,
+      repo: repo,
       fence,
-      loop: loopOf(active()),
+      loop: loopOf(real),
       now,
       columns: e.props.bodyColumns,
       rows: e.props.scroll.bodyRows,
       placement: e.props.placement,
       isWorking,
-      isDemo,
       mode,
       usage,
       model,
     })
     mounted = kit.Raster === undefined ? null : { map: f.map, isPulsing: isWorking, mode }
-    if (isWorking || isMapMoving(active(), now)) ctl?.kick()
+    if (isWorking || isMapMoving(real, now)) ctl?.kick()
 
     const press = (id: string) => {
-      if (id === 'demo') {
-        void read($, demoAtom).then(isOn => ctl?.setDemo(!isOn))
-      } else if (id === 'fence') {
+      if (id === 'fence') {
         if (fence.length > 0) void ctl?.setFence([])
         else {
-          const folders = editedFolders(active())
+          const folders = editedFolders(real)
           if (folders.length > 0) void ctl?.setFence(folders)
           else $.ui.toast('afterglow · nothing edited yet: /fence src/ui to set a fence')
         }
@@ -399,11 +350,11 @@ export const register: Register = on => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     await read($, tick)
     if (e.props.hasSurvey) return next(e)
-    const isWorking = e.props.isWorking || isDemoWorking
+    const isWorking = e.props.isWorking
     if (!isWorking) return next(e)
     const mode = await read($, modeAtom)
     const { Box, Text, Button } = $.ui.resolve(e)
-    const line = bandLine({ session: active(), fence, loop: loopOf(active()) }, Math.max(10, e.props.bodyColumns))
+    const line = bandLine({ session: real, fence, loop: loopOf(real) }, Math.max(10, e.props.bodyColumns))
     return <Band kit={{ Box, Text, Button }} pal={PALETTES[mode]} line={line} />
   })
 }

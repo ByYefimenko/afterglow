@@ -3,7 +3,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { bandLine, frame } from '../hooks/frame'
-import { DEMO_REPO } from '../hooks/demo'
+import { FIXTURE_REPO } from './fixture'
 import { loopOf } from '../hooks/loop'
 import { bashWrites, beginCall, editedFolders, endCall, isFileInside, newSession, parseFence } from '../hooks/session'
 import { lineWidth } from '../hooks/text'
@@ -55,7 +55,7 @@ test('a loop keeps its key while it goes on, so it is toasted once', () => {
 test('the pane and the band show the loop, and the band stays in its width', () => {
   const s = run([read('src/ui/Button.tsx'), read('src/ui/Button.tsx'), read('src/ui/Button.tsx')])
   const loop = loopOf(s)
-  const f = frame({ session: s, repo: DEMO_REPO, fence: [], loop, now: NOW, columns: 90, rows: 30, placement: 'dock', isWorking: true, isDemo: false, mode: 'mono', usage: {}, model: '' })
+  const f = frame({ session: s, repo: FIXTURE_REPO, fence: [], loop, now: NOW, columns: 90, rows: 30, placement: 'dock', isWorking: true, mode: 'mono', usage: {}, model: '' })
   const head = f.blocks[0]
   expect(head?.kind === 'header' ? head.after.map(x => x.t).join('') : '').toContain('↻ loop ×3')
   for (const columns of [30, 60, 120]) {

@@ -4,8 +4,8 @@ import { expect, test } from 'claude-code/testing'
 
 import type { AfterglowSession } from '../types'
 
-import { DEMO_REPO } from '../hooks/demo'
-import { activityLine, bandLine, blockRows, blockWidth, frame, prettyModel, statusText } from '../hooks/frame'
+import { FIXTURE_REPO } from './fixture'
+import { activityLine, bandLine, blockRows, blockWidth, exampleFolder, frame, prettyModel, statusText } from '../hooks/frame'
 import type { Block, FrameInput } from '../hooks/frame'
 import { buildTree, planMap, perDot, ROOT_LABEL } from '../hooks/map'
 import { beginCall, endCall, newSession, summarizeCommand, targetOf, tidy } from '../hooks/session'
@@ -33,14 +33,14 @@ function busy(): AfterglowSession {
 
 const input = (columns: number, rows: number, over: Partial<FrameInput> = {}): FrameInput => ({
   session: busy(),
-  repo: DEMO_REPO,
+  repo: FIXTURE_REPO,
   fence: [],
   now: NOW,
   columns,
   rows,
   placement: 'dock',
   isWorking: true,
-  isDemo: false,
+ 
   mode: 'mono',
   usage: { ctx: 61, usd: 0.32, fiveHour: 42 },
   model: 'claude-opus-5-5',
@@ -86,7 +86,7 @@ test('an empty session speaks English and still fills the pane', () => {
   const f = frame(input(64, 24, { session: newSession(NOW), repo: [] }))
   expect(f.blocks.reduce((n, b) => n + blockRows(b), 0)).toBe(24)
   const text = f.blocks.map(textOf).join('\n')
-  expect(text).toContain('No fence · /fence src/ui or press f')
+  expect(text).toContain('No fence · /fence or press f')
   expect(text).toContain('Map is empty')
   expect(text).toContain('Quiet so far')
   expect(/[А-Яа-яЁё]/.test(text)).toBe(false)
@@ -105,7 +105,7 @@ test('with room, the map shows two levels and a large dot per file; the root is 
 })
 
 test('with little room, the map folds to one level', () => {
-  const layout = planMap(buildTree(DEMO_REPO, {}), {}, 4, 64, [])
+  const layout = planMap(buildTree(FIXTURE_REPO, {}), {}, 4, 64, [])
   expect(layout.depth).toBe(1)
   expect(layout.rows).toBeLessThanOrEqual(4)
 })
@@ -203,11 +203,8 @@ test('the wordmark fades #F2F2F2 → #3C3C3C, stands still idle, glows under 15 
   expect(1000 / (MOTION.frameMs * MOTION.markEvery)).toBeLessThanOrEqual(15)
 })
 
-// A text picture of each width, for the eye.
-test('renders', () => {
-  for (const columns of [40, 64, 100]) {
-    const f = frame(input(columns, 24))
-    const lines = f.blocks.flatMap(b => (b.kind === 'header' ? [b.mark + '  ' + b.dot.g + [...b.after, ...b.right].map(s => s.t).join('')] : b.kind === 'keys' ? [' ' + b.keys.map(k => `${k.hotkey}: ${k.label}`).join(' · ') + ' · esc'] : textOf(b).split('\n')))
-    ;(globalThis as unknown as { console: { log(s: string): void } }).console.log(`\n${columns} columns\n┌${'─'.repeat(columns)}┐\n${lines.map(l => `│${l.padEnd(columns)}│`).join('\n')}\n└${'─'.repeat(columns)}┘`)
-  }
+test('the fence hint names a real folder of the repo, the biggest one', () => {
+  expect(exampleFolder(FIXTURE_REPO)).toBe('src')
+  expect(exampleFolder(['README.md', '.github/ci.yml', 'hooks/a.ts', 'hooks/b.ts', 'tests/a.ts'])).toBe('hooks')
+  expect(exampleFolder(['README.md'])).toBeNull()
 })

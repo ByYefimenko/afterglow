@@ -4,12 +4,14 @@
 
 A Claude Code mod: a live map of your repository that lights up where Claude reads and edits, a fence that keeps changes inside the folders of the task, and a signal when Claude is going around in circles. Everything is drawn inside Claude Code: a panel beside the chat, a band above the prompt and a status line.
 
+![afterglow inside Claude Code: the chat on the left; on the right the panel with the repo map, the fence around src/ui and tests/ui, a blocked edit and a loop signal](docs/screenshot.svg)
+
 It only watches. It calls no model, sends nothing over the network and changes nothing unless you set a fence.
 
 ## Install
 
 ```
-/plugin marketplace add <owner>/afterglow
+/plugin marketplace add ByYefimenko/afterglow
 /plugin install afterglow@afterglow
 ```
 
@@ -24,12 +26,11 @@ claude --plugin-dir path/to/afterglow
 | | |
 | --- | --- |
 | `/afterglow` | open the panel |
-| `/afterglow demo` · `/afterglow stop` | play a scripted session over a made-up repo, and stop it |
 | `/fence src/ui tests/ui` | keep changes inside these folders |
 | `/fence off` | lift the fence |
 | `/fence` | show the fence |
 
-In the panel: `f` fences to the folders Claude has edited so far (or lifts the fence), `d` starts or stops the demo, `m` cycles the ink (mono, amber, green), `esc` closes it.
+In the panel: `f` fences to the folders Claude has edited so far (or lifts the fence), `m` cycles the ink (mono, amber, green), `esc` closes it.
 
 ### The panel
 
@@ -63,4 +64,4 @@ claude plugin test .
 
 `hooks/register.tsx` wires the events; `frame.ts`, `map.ts`, `session.ts` and `loop.ts` are pure and tested directly; `view.tsx` paints.
 
-MIT
+[MIT](LICENSE)

@@ -62,7 +62,7 @@ test('with no fence the pane says how to set one', async ($, on) => {
   engine(on)
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...pane(100, 30), surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /No fence · \/fence src\/ui or press f/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /No fence · \/fence or press f/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -79,20 +79,6 @@ test('the band shows only while Claude works', async ($, on) => {
   expect(await busy.find({ type: 'Text', text: /WORKING/ })).toBeDefined()
   expect(await busy.find({ type: 'Text', text: /src\/ui\/Button\.tsx/ })).toBeDefined()
   await busy.unmount()
-})
-
-test('/afterglow demo plays work inside src/ui with no real calls', async ($, on) => {
-  const clock = engine(on)
-  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
-  const ran = await $.command.run({ ...RUN, command: 'afterglow', args: 'demo' })
-  expect(ran.text).toContain('demo running')
-  await clock.advance(4000)
-
-  const ui = await $.ui.mount({ ...pane(100, 30), surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /src\/ui\// })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Quiet so far/ })).toBeUndefined()
-  await ui.unmount()
-  await $.command.run({ ...RUN, command: 'afterglow', args: 'stop' })
 })
 
 test('/fence refuses an edit outside its folders and lets one inside through', async ($, on) => {

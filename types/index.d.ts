@@ -46,7 +46,6 @@ declare module 'claude-code' {
       /** Bumped (throttled) whenever the drawing should redraw. */
       tick: number
       mode: AfterglowMode
-      isDemo: boolean
       /** True while the main loop's turn runs. */
       isWorking: boolean
       /** Repo-relative folders edits must stay inside; empty for no fence. */

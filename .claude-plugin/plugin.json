@@ -5,6 +5,8 @@
   "author": {
     "name": "Viacheslav Yefimenko"
   },
+  "homepage": "https://github.com/ByYefimenko/afterglow",
+  "repository": "https://github.com/ByYefimenko/afterglow",
   "license": "MIT",
   "keywords": [
     "fence",

@@ -42,7 +42,6 @@ export type FrameInput = {
   rows: number
   placement: 'dock' | 'inline' | 'widget'
   isWorking: boolean
-  isDemo: boolean
   mode: AfterglowMode
   usage: Usage
   model: string
@@ -104,7 +103,6 @@ function header(i: FrameInput, inner: number): Block {
   const state = i.isWorking ? { g: GLYPH.working, word: 'WORKING', tone: 'accent' as const } : { g: GLYPH.idle, word: 'IDLE', tone: 'label' as const }
   const after: Line = [seg(` ${state.word}`, state.tone)]
   if (i.loop != null) after.push(seg(`  ${GLYPH.loop} loop ×${i.loop.count}`, 'loop', true))
-  if (i.isDemo) after.push(seg('  demo', 'label'))
   const right: Line = [seg(fmtElapsed(i.now - i.session.startedAt), 'label')]
   // The right part gives way first: the clock goes before the state does.
   const room = inner + INDENT - width(MARK.text) - MARK_GAP - 1 - lineWidth(after)
@@ -118,11 +116,32 @@ function header(i: FrameInput, inner: number): Block {
   }
 }
 
+/** The repo's biggest top-level folder, for the hint: a fence you could set here. */
+export function exampleFolder(repo: readonly string[]): string | null {
+  const counts = new Map<string, number>()
+  for (const f of repo) {
+    const slash = f.indexOf('/')
+    if (slash <= 0 || f.startsWith('.')) continue
+    const top = f.slice(0, slash)
+    counts.set(top, (counts.get(top) ?? 0) + 1)
+  }
+  let best: string | null = null
+  let most = 0
+  for (const [top, n] of counts) if (n > most) [best, most] = [top, n]
+  return best
+}
+
 function fenceLine(i: FrameInput, inner: number): Line {
   const head = seg('FENCE  ', 'label')
   const total = inner + INDENT
   if (i.fence.length === 0) {
-    const hints = ['No fence · /fence src/ui or press f', 'No fence · /fence or f', 'No fence']
+    const folder = exampleFolder(i.repo)
+    const hints = [
+      ...(folder !== null ? [`No fence · /fence ${folder} or press f`] : []),
+      'No fence · /fence or press f',
+      'No fence · /fence or f',
+      'No fence',
+    ]
     const room = total - width(head.t)
     const hint = hints.find(h => width(h) <= room) ?? end(hints[hints.length - 1] ?? '', room)
     return [head, seg(hint, 'label')]
@@ -241,7 +260,6 @@ export function frame(i: FrameInput): Frame {
   blocks.push({
     kind: 'keys',
     keys: [
-      { id: 'demo', hotkey: 'd', label: i.isDemo ? 'stop demo' : 'demo' },
       { id: 'fence', hotkey: 'f', label: i.fence.length > 0 ? 'unfence' : 'fence' },
       { id: 'mode', hotkey: 'm', label: 'mode' },
     ],
