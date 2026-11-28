@@ -1,5 +1,7 @@
 # afterglow
 
-A live dot-matrix dashboard of your Claude Code session, drawn right beside the chat: a map of your repository that glows where Claude reads and edits, a live feed of tool calls, ticking counters, latency, subagents and peaks. It only watches: zero tokens, no network, read-only.
+**See where Claude works. Fence where it shouldn't.**
 
-(Full README coming in a later stage.)
+A Claude Code mod: a live map of your repository that lights up where Claude reads and edits, a fence that keeps edits inside the folders of the task, and a signal when Claude is going around in circles. Everything is drawn inside Claude Code: a panel on the right in fullscreen, a band above the prompt and a status line.
+
+(Full README with install steps and limits comes in a later stage.)

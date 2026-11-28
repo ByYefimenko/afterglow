@@ -4,13 +4,13 @@
     "name": "Viacheslav Yefimenko"
   },
   "metadata": {
-    "description": "afterglow: a live dashboard and tmux cockpit for Claude Code sessions."
+    "description": "afterglow: see where Claude works, fence where it shouldn't."
   },
   "plugins": [
     {
       "name": "afterglow",
       "source": "./",
-      "description": "A live dot-matrix dashboard of your Claude Code session."
+      "description": "A live repo map, a task fence and a loop signal inside Claude Code."
     }
   ]
 }

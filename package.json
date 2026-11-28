@@ -1,18 +1,14 @@
 {
   "name": "afterglow",
-  "version": "0.1.0",
-  "description": "A live cockpit around Claude Code: tmux panes for context, model, tools, timeline and files beside the chat. Zero tokens, nothing leaves the machine.",
+  "version": "0.2.0",
+  "description": "See where Claude works. Fence where it shouldn't. A Claude Code mod: a live repo map, a task fence and a loop signal, drawn inside Claude Code.",
   "type": "module",
-  "bin": { "afterglow": "bin/afterglow.js" },
-  "files": ["bin", "cockpit", "panels", "core", "hooks", "types", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "README.md"],
-  "engines": { "node": ">=22" },
-  "os": ["darwin", "linux"],
+  "files": ["hooks", "types", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "README.md"],
   "license": "MIT",
   "author": "Viacheslav Yefimenko",
-  "keywords": ["claude-code", "tmux", "dashboard", "cockpit", "terminal"],
+  "keywords": ["claude-code", "mod", "plugin", "fence", "dashboard"],
   "scripts": {
-    "test": "node --test 'tests/cockpit/*.spec.js'",
     "validate": "claude plugin validate .",
-    "test:mod": "claude plugin test ."
+    "test": "claude plugin test ."
   }
 }
