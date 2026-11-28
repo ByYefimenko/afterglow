@@ -1,9 +1,9 @@
 {
   "name": "afterglow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "See where Claude works. Fence where it shouldn't. A Claude Code mod: a live repo map, a task fence and a loop signal, drawn inside Claude Code.",
   "type": "module",
-  "files": ["hooks", "types", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "README.md"],
+  "files": ["hooks", "types", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".claude-plugin/icon.png", "README.md"],
   "license": "MIT",
   "author": "Viacheslav Yefimenko",
   "keywords": ["claude-code", "mod", "plugin", "fence", "dashboard"],
