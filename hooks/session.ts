@@ -1,16 +1,54 @@
 // Pure session bookkeeping: no `$`, so the tests drive it directly.
-import type { AfterglowCall, AfterglowFileState, AfterglowSession } from '../types'
+//
+// Every tool call goes through beginCall (before it runs) and endCall
+// (when it answered or was refused). They keep three things in step:
+// `activity` (the newest calls, bounded), `files` (per file) and `totals`
+// (exact counts for the session). Every view reads those, nothing else.
+import type { AfterglowCall, AfterglowFile, AfterglowFileState, AfterglowKind, AfterglowSession, AfterglowTotals } from '../types'
 
-export const ACTIVITY_CAP = 200
+import { fileOf, isInRepo, relPath, str, tidy } from './paths'
+import type { Places } from './paths'
+import { bashWrites, isTestCommand, summarizeCommand } from './shell'
+
+export { fileOf, isInRepo, relPath, tidy } from './paths'
+export type { Places } from './paths'
+export { bashWrites, summarizeCommand } from './shell'
+
+/** The newest calls kept in full. Older ones live on in `totals` and `files`. */
+export const ACTIVITY_CAP = 300
 export const FILES_CAP = 50000
+/** Loop warnings kept for the report. */
+export const LOOPS_CAP = 50
 
 export const READS = new Set(['Read', 'Grep', 'Glob', 'NotebookRead', 'LS'])
 export const WRITES = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
 
 const RANK: Record<AfterglowFileState, number> = { read: 1, edited: 2, blocked: 3 }
 
+export function newTotals(): AfterglowTotals {
+  return { calls: 0, byKind: {}, errors: 0, blocked: 0, testRuns: 0, testFailures: 0, linesAdded: 0, linesRemoved: 0, loops: { info: 0, warning: 0, critical: 0 } }
+}
+
 export function newSession(startedAt: number): AfterglowSession {
-  return { startedAt, lastAt: 0, calls: 0, activity: [], files: {} }
+  return { startedAt, lastAt: 0, calls: 0, activity: [], files: {}, totals: newTotals(), lastTouchAt: 0, loops: [] }
+}
+
+/** A session saved by an older afterglow, given the fields it lacks. */
+export function upgradeSession(s: AfterglowSession): AfterglowSession {
+  if (s.totals === undefined) {
+    const t = newTotals()
+    t.calls = s.calls
+    for (const r of s.activity) {
+      const k = r.kind ?? kindOf(r.tool, {})
+      t.byKind[k] = (t.byKind[k] ?? 0) + 1
+      if (r.isBlocked) t.blocked++
+      else if (r.isError) t.errors++
+    }
+    s.totals = t
+  }
+  if (s.lastTouchAt === undefined) s.lastTouchAt = Object.values(s.files).reduce((n, f) => Math.max(n, f.at), 0)
+  if (s.loops === undefined) s.loops = []
+  return s
 }
 
 export function shortTool(tool: string): string {
@@ -19,83 +57,37 @@ export function shortTool(tool: string): string {
   return `${server}·${name}`
 }
 
-/** A path relative to the repo root; absolute paths elsewhere stay as given. */
-export function relPath(path: string, cwd: string): string {
-  if (cwd !== '' && (path === cwd || path.startsWith(`${cwd}/`))) {
-    const rest = path.slice(cwd.length).replace(/^\/+/, '')
-    return rest === '' ? '.' : rest
-  }
-  return path.replace(/^\.\//, '')
-}
-
-/** True for a repo-relative path (not absolute, not climbing out). */
-export const isInRepo = (rel: string) => rel !== '.' && !rel.startsWith('/') && !rel.startsWith('../') && rel !== '..'
-
 type Loose = Record<string, unknown>
-const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
 
-/** The file a call reads or writes, repo-relative, if any. */
-export function fileOf(input: Loose, cwd: string): string | null {
-  const file = str(input.file_path) ?? str(input.notebook_path)
-  return file === undefined ? null : relPath(file, cwd)
-}
-
-/** Where the machine's paths live, for shortening them. */
-export type Places = { cwd: string; home?: string; tmp?: string }
-
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const baseName = (p: string) => p.replace(/\/+$/, '').split('/').pop() ?? p
-const STOP = `[^\\s'"\`;|&)<>]*`
-
-/**
- * Shortens the machine's paths inside any text: the repo root goes, a
- * temporary path becomes `tmp/<name>`, the home folder becomes `~`.
- */
-export function tidy(text: string, p: Places): string {
-  let s = text
-  if (p.cwd !== '' && p.cwd !== '/') {
-    s = s.replace(new RegExp(`${esc(p.cwd)}/`, 'g'), '').replace(new RegExp(`${esc(p.cwd)}(?=$|[\\s'"])`, 'g'), '.')
+/** What kind of call this is. A shell command that runs tests is `test`. */
+export function kindOf(tool: string, input: Loose): AfterglowKind {
+  switch (tool) {
+    case 'Read':
+    case 'NotebookRead':
+      return 'read'
+    case 'Grep':
+    case 'Glob':
+    case 'LS':
+      return 'search'
+    case 'Edit':
+    case 'MultiEdit':
+    case 'NotebookEdit':
+      return 'edit'
+    case 'Write':
+      return 'write'
+    case 'Bash': {
+      const c = str(input.command)
+      return c !== undefined && isTestCommand(c) ? 'test' : 'bash'
+    }
+    case 'WebFetch':
+    case 'WebSearch':
+      return 'web'
+    case 'Agent':
+    case 'Task':
+      return 'agent'
+    default:
+      return 'other'
   }
-  const temps = ['(?:/private)?/tmp/', '(?:/private)?/var/folders/']
-  const t = p.tmp?.replace(/\/+$/, '')
-  if (t !== undefined && t !== '') temps.unshift(`(?:/private)?${esc(t.replace(/^\/private/, ''))}/`)
-  s = s.replace(new RegExp(`(?:${temps.join('|')})${STOP}`, 'g'), m => {
-    const name = baseName(m)
-    return name === '' ? 'tmp' : `tmp/${name}`
-  })
-  const home = p.home?.replace(/\/+$/, '')
-  if (home !== undefined && home !== '' && home !== '/') s = s.replace(new RegExp(`${esc(home)}(?=/|$|[\\s'"])`, 'g'), '~')
-  else s = s.replace(/\/(?:Users|home)\/[^/\s]+(?=\/|$|\s)/g, '~')
-  return s
-}
-
-const SETUP = new Set(['cd', 'pushd', 'popd', 'export', 'set', 'source', '.', 'unset', 'true'])
-const WRAPPERS = new Set(['npx', 'bunx', 'sudo', 'env', 'time', 'nice', 'nohup', 'exec', 'command'])
-const unquote = (w: string) => w.replace(/^['"]|['"]$/g, '')
-const isFileArg = (w: string) => !/^['"-]/.test(w) && /(?:^[~/]|\.[A-Za-z0-9]{1,6}$)/.test(w) && /[A-Za-z]/.test(w)
-
-/**
- * A shell command in a few words: its first real command and the file it
- * works on (`sed frame.ts`), or that command as typed when it names no file.
- */
-export function summarizeCommand(command: string): string {
-  const parts = command
-    .split(/&&|\|\||;|\||\n/)
-    .map(p => p.trim())
-    .filter(p => p !== '')
-  const words = (p: string) => p.split(/\s+/).filter(w => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w))
-  const first = parts.find(p => {
-    const w = words(p)[0]
-    return w !== undefined && !SETUP.has(w)
-  })
-  const part = first ?? parts[0] ?? command.trim()
-  const all = words(part)
-  // `npx eslint x.ts` names eslint, not npx.
-  while (all.length > 1 && WRAPPERS.has(all[0] ?? '')) all.shift()
-  const [prog = '', ...args] = all
-  const file = args.find(isFileArg)
-  if (prog !== '' && file !== undefined) return `${baseName(prog)} ${baseName(unquote(file))}`
-  return all.length > 0 ? all.join(' ') : part
 }
 
 /** What a call is about, for ACTIVITY: a file, a description, a pattern. */
@@ -129,13 +121,19 @@ function rawTarget(tool: string, input: Loose): string {
   }
 }
 
-/** Marks a file, keeping the strongest state it has had. */
-export function touch(s: AfterglowSession, file: string, state: AfterglowFileState, at: number): void {
+/** Marks a file, keeping the strongest state it has had, and counts the touch. */
+export function touch(s: AfterglowSession, file: string, state: AfterglowFileState, at: number, created = false): void {
   if (!isInRepo(file)) return
   const was = s.files[file]
   if (was === undefined && Object.keys(s.files).length >= FILES_CAP) return
   const kept = was !== undefined && RANK[was.state] > RANK[state] ? was.state : state
-  s.files[file] = { state: kept, at }
+  const f: AfterglowFile = { ...was, state: kept, at }
+  if (state === 'read') f.reads = (f.reads ?? 0) + 1
+  else if (state === 'edited') f.edits = (f.edits ?? 0) + 1
+  else f.blocks = (f.blocks ?? 0) + 1
+  if (created) f.created = true
+  s.files[file] = f
+  s.lastTouchAt = Math.max(s.lastTouchAt ?? 0, at)
 }
 
 export type CallStart = {
@@ -150,6 +148,7 @@ export type CallStart = {
 }
 
 export function beginCall(s: AfterglowSession, c: CallStart): AfterglowCall {
+  const kind = kindOf(c.tool, c.input)
   const row: AfterglowCall = {
     id: c.id,
     at: c.at,
@@ -160,30 +159,141 @@ export function beginCall(s: AfterglowSession, c: CallStart): AfterglowCall {
     isError: false,
     isBlocked: false,
     agent: c.agent,
+    kind,
+  }
+  if (c.tool === 'Bash') {
+    const command = str(c.input.command)
+    const files = command === undefined ? [] : bashWrites(command, c.cwd)
+    if (files.length > 0) row.files = files
   }
   s.activity.push(row)
   if (s.activity.length > ACTIVITY_CAP) s.activity.splice(0, s.activity.length - ACTIVITY_CAP)
   s.calls++
+  const t = (s.totals ??= newTotals())
+  t.calls++
+  t.byKind[kind] = (t.byKind[kind] ?? 0) + 1
   s.lastAt = Math.max(s.lastAt, c.at)
   return row
 }
 
-export type CallEnd = { id: string; tool: string; at: number; ms: number; isError: boolean; isBlocked?: boolean }
+export type CallEnd = {
+  id: string
+  tool: string
+  at: number
+  ms: number
+  isError: boolean
+  isBlocked?: boolean
+  /** Why the fence refused it. */
+  reason?: string
+  /** For a blocked shell command: the files it was refused for. */
+  blockedFiles?: string[]
+  /** The error text as the model read it. */
+  errorText?: string
+  /** What the tool reported: `create` or `update` (Write), and its patch. */
+  result?: unknown
+}
 
 /** Records a call's end and lights its file on the map. */
 export function endCall(s: AfterglowSession, c: CallEnd): void {
-  const row = s.activity.find(r => r.id === c.id)
-  if (row === undefined) return
+  let row: AfterglowCall | undefined
+  for (let i = s.activity.length - 1; i >= 0; i--) {
+    if (s.activity[i]?.id === c.id) {
+      row = s.activity[i]
+      break
+    }
+  }
+  if (row === undefined || row.ms !== null) return
   row.ms = c.ms
   row.isError = c.isError
   row.isBlocked = c.isBlocked === true
+  const t = (s.totals ??= newTotals())
   const end = c.at + c.ms
   s.lastAt = Math.max(s.lastAt, end)
+  if (row.isBlocked) {
+    t.blocked++
+    if (c.reason !== undefined) row.reason = c.reason
+    if (c.blockedFiles !== undefined && c.blockedFiles.length > 0) row.files = c.blockedFiles
+    const files = row.file !== null ? [row.file] : (c.blockedFiles ?? [])
+    for (const f of files) touch(s, f, 'blocked', end)
+    return
+  }
+  if (row.kind === 'test') {
+    t.testRuns++
+    if (c.isError) t.testFailures++
+  }
+  if (c.isError) {
+    t.errors++
+    if (c.errorText !== undefined && c.errorText.trim() !== '') {
+      row.err = errorFingerprint(c.errorText)
+      row.errText = errorLine(c.errorText)
+    }
+    return
+  }
+  const lines = patchLines(c.result)
+  if (lines !== null) {
+    row.added = lines.added
+    row.removed = lines.removed
+    t.linesAdded += lines.added
+    t.linesRemoved += lines.removed
+  }
   if (row.file === null) return
-  if (row.isBlocked) touch(s, row.file, 'blocked', end)
-  else if (c.isError) return
-  else if (WRITES.has(c.tool)) touch(s, row.file, 'edited', end)
+  if (WRITES.has(c.tool)) touch(s, row.file, 'edited', end, isCreate(c.result))
   else if (READS.has(c.tool)) touch(s, row.file, 'read', end)
+}
+
+const isCreate = (result: unknown): boolean => result !== null && typeof result === 'object' && (result as Loose).type === 'create'
+
+/** Lines added and removed in a tool's `structuredPatch`, or null when it has none. */
+export function patchLines(result: unknown): { added: number; removed: number } | null {
+  if (result === null || typeof result !== 'object') return null
+  const patch = (result as Loose).structuredPatch
+  if (!Array.isArray(patch)) return null
+  let added = 0
+  let removed = 0
+  for (const hunk of patch) {
+    const lines = hunk !== null && typeof hunk === 'object' ? (hunk as Loose).lines : undefined
+    if (!Array.isArray(lines)) continue
+    for (const l of lines) {
+      if (typeof l !== 'string') continue
+      if (l.startsWith('+')) added++
+      else if (l.startsWith('-')) removed++
+    }
+  }
+  return { added, removed }
+}
+
+/**
+ * An error's text with what changes between equal errors taken out (numbers,
+ * hex ids, paths, times, colors), so two runs failing the same way match.
+ */
+export function normalizeError(text: string): string {
+  return text
+    .replace(/\u001b\[[0-9;]*[A-Za-z]/g, '')
+    .replace(/(?:[A-Za-z]:)?(?:\/[^\s:'"()]+)+/g, '<path>')
+    .replace(/\b0x[0-9a-f]+\b/gi, '<hex>')
+    .replace(/\b[0-9a-f]{8,}\b/gi, '<hex>')
+    .replace(/\d+(?:\.\d+)?(?:ms|s|m)?\b/g, '#')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 600)
+}
+
+/** FNV-1a over the normalized error: short, stable, never the text itself. */
+export function errorFingerprint(text: string): string {
+  const s = normalizeError(text)
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, '0')
+}
+
+/** The line of an error worth showing: the first that says something, short. */
+export function errorLine(text: string): string {
+  const lines = text.split('\n').map(l => l.replace(/\u001b\[[0-9;]*[A-Za-z]/g, '').trim())
+  const good = lines.find(l => /error|fail|exception|cannot|not found|denied|refused|✕|✗/i.test(l)) ?? lines.find(l => l !== '') ?? ''
+  return good.length > 160 ? `${good.slice(0, 159)}…` : good
 }
 
 /** The row the band shows: the one running, else the newest. */
@@ -226,86 +336,4 @@ export function editedFolders(s: AfterglowSession): string[] {
     if (cut > 0) out.add(file.slice(0, cut))
   }
   return [...out].sort()
-}
-
-/** `a/b/../c` → `a/c`, relative to `/`; null when it climbs above it. */
-function normalize(path: string): string | null {
-  const out: string[] = []
-  for (const part of path.split('/')) {
-    if (part === '' || part === '.') continue
-    if (part === '..') {
-      if (out.length === 0) return null
-      out.pop()
-    } else out.push(part)
-  }
-  return `/${out.join('/')}`
-}
-
-/** Shell words, with quotes removed; good enough to find paths, not to run. */
-function shellWords(part: string): string[] {
-  const out: string[] = []
-  const re = /"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+)/g
-  let m: RegExpExecArray | null
-  while ((m = re.exec(part)) !== null) out.push(m[1] ?? m[2] ?? m[3] ?? '')
-  return out
-}
-
-const WRITERS: Record<string, 'all' | 'last'> = { rm: 'all', rmdir: 'all', touch: 'all', mkdir: 'all', truncate: 'all', mv: 'all', cp: 'last', ln: 'last', install: 'last' }
-
-/**
- * The files a shell command plainly writes, repo-relative: redirections
- * (`>`, `>>`), `tee`, `sed -i`/`perl -i`, and rm, mv, cp, touch, mkdir.
- * Anything subtler (a script, `find -delete`, an editor) goes unseen: the
- * fence over Bash is a seatbelt, not a sandbox. Paths outside the repo are
- * left out, as the fence never governs them.
- */
-export function bashWrites(command: string, cwd: string): string[] {
-  const found = new Set<string>()
-  let dir = cwd
-  const add = (word: string) => {
-    if (word === '' || word.startsWith('-') || word.startsWith('&') || /^\/dev\//.test(word) || /[$`*?]/.test(word)) return
-    const abs = normalize(word.startsWith('/') ? word : `${dir}/${word}`)
-    if (abs === null) return
-    const rel = relPath(abs, cwd)
-    if (isInRepo(rel)) found.add(rel)
-  }
-  for (const raw of command.split(/&&|\|\||;|\n/)) {
-    for (const [n, piece] of raw.split('|').entries()) {
-      const part = piece.trim()
-      if (part === '') continue
-      // Redirections, wherever they stand: `> f`, `>>f`, `2> f`; not `>&2`.
-      for (const m of part.matchAll(/(?:^|[^<>&\d])\d?>>?\s*(?!&)("[^"]*"|'[^']*'|[^\s;|&<>]+)/g)) add((m[1] ?? '').replace(/^["']|["']$/g, ''))
-      const words = shellWords(part.replace(/\d?>>?\s*(?:&\d|"[^"]*"|'[^']*'|[^\s;|&<>]+)/g, ' '))
-      while (words.length > 1 && ['sudo', 'env', 'command', 'nohup', 'time'].includes(words[0] ?? '')) words.shift()
-      const [prog = '', ...args] = words
-      const name = prog.split('/').pop() ?? prog
-      const plain = args.filter(a => !a.startsWith('-'))
-      if (name === 'cd' && n === 0) {
-        const next = normalize((args[0] ?? '').startsWith('/') ? (args[0] ?? '') : `${dir}/${args[0] ?? ''}`)
-        if (args[0] !== undefined && next !== null && !/[$`~]/.test(args[0])) dir = next
-        continue
-      }
-      if (name === 'tee') plain.forEach(add)
-      else if ((name === 'sed' || name === 'perl') && args.some(a => /^-[a-zA-Z]*i/.test(a) || a === '--in-place' || a.startsWith('--in-place='))) {
-        // `sed -i '' 's/a/b/' f1 f2`, `perl -pi -e 's/a/b/' f`: drop the
-        // scripts (after -e, or else the first plain word) and the empty
-        // suffix BSD sed takes, and what is left are the files.
-        const files: string[] = []
-        let hasScript = false
-        for (let k = 0; k < args.length; k++) {
-          const a = args[k] ?? ''
-          if (a === '-e' || a === '-f' || a === '--expression' || /^-[a-zA-Z]*e$/.test(a)) {
-            hasScript = true
-            k++
-          } else if (a !== '' && !a.startsWith('-')) files.push(a)
-        }
-        ;(hasScript ? files : files.slice(1)).forEach(add)
-      } else if (WRITERS[name] === 'all') plain.forEach(add)
-      else if (WRITERS[name] === 'last') {
-        const last = plain[plain.length - 1]
-        if (last !== undefined && plain.length >= 2) add(last)
-      }
-    }
-  }
-  return [...found]
 }

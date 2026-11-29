@@ -22,12 +22,15 @@ export type Tree = {
 }
 
 /** The repo's own files and any Claude touched, as a tree, everything sorted. */
-export function buildTree(repo: readonly string[], touched: Record<string, AfterglowFile>): Tree {
+export function buildTree(repo: readonly string[], touched: Record<string, AfterglowFile>, ignore: readonly string[] = []): Tree {
   const tree: Tree = { root: [], tops: new Map() }
   const seen = new Set<string>()
+  const isIgnored = (f: string) => ignore.some(d => f === d || f.startsWith(`${d}/`))
   const add = (f: string) => {
     if (!isInRepo(f) || seen.has(f)) return
     seen.add(f)
+    // An ignored folder stays off the map unless Claude touched a file in it.
+    if (isIgnored(f) && touched[f] === undefined) return
     const dirs = f.split('/').filter(p => p !== '')
     dirs.pop()
     const [top, kid] = dirs
@@ -55,6 +58,22 @@ export function buildTree(repo: readonly string[], touched: Record<string, After
     for (const files of t.kids.values()) files.sort()
   }
   tree.tops = tops
+  return tree
+}
+
+/**
+ * buildTree, remembered: the repo list only changes when it is replaced, and
+ * touched files are only ever added, so the repo, the number of touched
+ * files and the ignores name the tree. A big repository is sorted once, not
+ * on every redraw.
+ */
+const treeMemo: { repo: readonly string[] | null; touched: number; ignore: string; tree: Tree | null } = { repo: null, touched: -1, ignore: '', tree: null }
+export function cachedTree(repo: readonly string[], touched: Record<string, AfterglowFile>, ignore: readonly string[] = []): Tree {
+  const n = Object.keys(touched).length
+  const ig = ignore.join('\u0000')
+  if (treeMemo.tree !== null && treeMemo.repo === repo && treeMemo.touched === n && treeMemo.ignore === ig) return treeMemo.tree
+  const tree = buildTree(repo, touched, ignore)
+  Object.assign(treeMemo, { repo, touched: n, ignore: ig, tree })
   return tree
 }
 
@@ -203,6 +222,18 @@ export function planMap(tree: Tree, touched: Record<string, AfterglowFile>, rows
 }
 
 /**
+ * planMap, remembered: the same tree, room, fence and number of touched
+ * files give the same layout. Returns a copy, as spaceOut adds rows to it.
+ */
+const planMemo: { tree: Tree | null; key: string; layout: MapLayout | null } = { tree: null, key: '', layout: null }
+export function cachedPlan(tree: Tree, touched: Record<string, AfterglowFile>, rows: number, columns: number, fence: readonly string[]): MapLayout {
+  const key = `${rows}:${columns}:${Object.keys(touched).length}:${fence.join('\u0000')}`
+  if (planMemo.tree !== tree || planMemo.key !== key || planMemo.layout === null) Object.assign(planMemo, { tree, key, layout: planMap(tree, touched, rows, columns, fence) })
+  const l = planMemo.layout as MapLayout
+  return { ...l, entries: [...l.entries] }
+}
+
+/**
  * Spends spare rows on air: a blank row before each top folder after the
  * first, when there are rows enough for all of them. Returns how many it used.
  */
@@ -250,16 +281,30 @@ export function paintDot(f: AfterglowFile | null, isInside: boolean, now: number
   return { g, fg: mix(pal.rgb.hot, steady, k), bg: mix(pal.rgb.line, NEAR_BLACK, k) }
 }
 
-/** True while some dot on the map is still moving. */
+/** True while some dot on the map is still moving: O(1), from the newest touch. */
 export function isMapMoving(s: AfterglowSession, now: number): boolean {
-  for (const f of Object.values(s.files)) {
-    const age = now - f.at
-    if (age >= 0 && age < MOTION.flashMs) return true
-  }
-  return false
+  const last = s.lastTouchAt ?? Object.values(s.files).reduce((n, f) => Math.max(n, f.at), 0)
+  const age = now - last
+  return age >= 0 && age < MOTION.flashMs
 }
 
-export function mapCells(layout: MapLayout, touched: Record<string, AfterglowFile>, now: number, pal: Palette): Cells {
+/** How long a folder counts as "just touched" on the map: a marker before its name. */
+export const RECENT_MS = 60_000
+
+/** The folders (map keys) with a file touched in the last RECENT_MS. */
+export function recentFolders(touched: Record<string, AfterglowFile>, now: number): Set<string> {
+  const out = new Set<string>()
+  for (const [f, t] of Object.entries(touched)) {
+    if (now - t.at > RECENT_MS || now < t.at) continue
+    const dirs = f.split('/')
+    dirs.pop()
+    out.add(dirs[0] ?? '')
+    if (dirs.length >= 2) out.add(`${dirs[0]}/${dirs[1]}`)
+  }
+  return out
+}
+
+export function mapCells(layout: MapLayout, touched: Record<string, AfterglowFile>, now: number, pal: Palette, recent: ReadonlySet<string> = new Set()): Cells {
   const cells = new Cells(layout.columns, layout.rows)
   const x0 = INDENT
   const dotsX = x0 + layout.labelW + 1
@@ -273,6 +318,8 @@ export function mapCells(layout: MapLayout, touched: Record<string, AfterglowFil
       const pad = row.label.length - row.label.trimStart().length
       cells.text(x0 + pad, y, middle(row.label, layout.labelW - pad), row.isInside ? pal.rgb.text : pal.rgb.outside)
     }
+    // A folder touched in the last minute: a marker in the margin before its name.
+    if (row.isFirst && recent.has(row.key)) cells.set(x0 - 1 + (row.label.length - row.label.trimStart().length), y, GLYPH.recent, pal.rgb.accent)
     row.dots.forEach((files, n) => {
       const d = paintDot(dotOf(files, touched), row.isInside, now, pal, layout.step)
       cells.set(dotsX + n * layout.step, y, d.g, d.fg, d.bg)
