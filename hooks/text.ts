@@ -76,6 +76,7 @@ export function clip(l: Line, columns: number): Line {
 
 /** `── MAP ──────` to the right edge. */
 export function rule(label: string, columns: number): Line {
+  if (label === '') return [seg(GLYPH.rule.repeat(Math.max(0, columns)), 'line')]
   const head = `${GLYPH.rule}${GLYPH.rule} `
   const fill = Math.max(0, columns - width(head) - width(label) - 1)
   return clip([seg(head, 'line'), seg(label, 'label', true), seg(` ${GLYPH.rule.repeat(fill)}`, 'line')], columns)

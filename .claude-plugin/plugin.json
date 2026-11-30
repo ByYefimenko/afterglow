@@ -1,7 +1,7 @@
 {
   "name": "afterglow",
-  "version": "0.3.0",
-  "description": "See where Claude works. Fence where it shouldn't. A live repo map, a task fence and a loop signal inside Claude Code.",
+  "version": "0.4.0",
+  "description": "See where Claude works. Fence where it shouldn't. Know when it's stuck. A live repo map, a timeline, a task fence, loop detection and session reports inside Claude Code.",
   "author": {
     "name": "Viacheslav Yefimenko"
   },
@@ -12,8 +12,47 @@
     "fence",
     "panel",
     "repo-map",
+    "timeline",
     "loop-detection",
+    "session-report",
     "theme"
   ],
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "loopSensitivity": {
+      "type": "string",
+      "title": "Loop sensitivity",
+      "description": "How soon the loop signal speaks: low waits for more repeats, high speaks sooner.",
+      "default": "normal",
+      "options": [
+        "low",
+        "normal",
+        "high"
+      ]
+    },
+    "loopWindowMinutes": {
+      "type": "number",
+      "title": "Loop window (minutes)",
+      "description": "Only repeats within this many minutes count toward a loop.",
+      "default": 10
+    },
+    "loopNudge": {
+      "type": "boolean",
+      "title": "Tell Claude about critical loops",
+      "description": "Off by default. When on, a CRITICAL loop adds a short note to the tool result Claude reads. It never stops or interrupts Claude.",
+      "default": false
+    },
+    "historySize": {
+      "type": "number",
+      "title": "Session reports kept per repository",
+      "description": "How many past session reports /afterglow history keeps (0 keeps none).",
+      "default": 20
+    },
+    "mapIgnore": {
+      "type": "string",
+      "title": "Folders the map leaves out",
+      "description": "Space-separated repo-relative folders, e.g. 'vendor dist'.",
+      "default": ""
+    }
+  }
 }
