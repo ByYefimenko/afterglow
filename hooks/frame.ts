@@ -1,12 +1,16 @@
 // The pane as a list of blocks, a pure function of a snapshot. The JSX in
 // view.tsx only paints them; tests measure them.
-import type { AfterglowCall, AfterglowMode, AfterglowSession } from '../types'
+import type { AfterglowCall, AfterglowFilter, AfterglowMode, AfterglowSession, AfterglowView } from '../types'
 
-import { buildTree, INDENT, mapCells, planMap, spaceOut, treeSize, untouchedGlyph } from './map'
+import { isFenceOn, rulesText } from './fence'
+import type { FenceRules } from './fence'
+import { cachedPlan, cachedTree, INDENT, mapCells, recentFolders, spaceOut, treeSize, untouchedGlyph } from './map'
 import type { MapLayout } from './map'
 import type { Cells } from './raster'
 import type { Loop } from './loop'
 import { currentCall } from './session'
+import { fileSummaries, timeline } from './timeline'
+import type { TimelineEntry } from './timeline'
 import {
   clip,
   end,
@@ -45,6 +49,15 @@ export type FrameInput = {
   mode: AfterglowMode
   usage: Usage
   model: string
+  /** 0.4+: the whole fence; without it `fence` is read as allow rules. */
+  rules?: FenceRules
+  /** 0.4+: which view, the timeline's filter and search, the report's lines. */
+  view?: AfterglowView
+  filter?: AfterglowFilter
+  query?: string
+  report?: readonly string[]
+  /** 0.4+: folders the map leaves out. */
+  ignore?: readonly string[]
 }
 
 export type Key = { id: string; hotkey: string; label: string }
@@ -54,6 +67,7 @@ export type Block =
   | { kind: 'header'; mark: string; isGlowing: boolean; dot: { g: string; tone: Tone; isPulsing: boolean }; after: Line; right: Line }
   | { kind: 'map'; layout: MapLayout; cells: Cells }
   | { kind: 'keys'; keys: Key[]; tail: Line }
+  | { kind: 'input'; key: string; label: string; placeholder: string; value: string }
 
 export type Shape = 'wide' | 'narrow' | 'compact'
 
@@ -85,6 +99,8 @@ export function blockWidth(b: Block): number {
       return width(b.mark) + MARK_GAP + 1 + lineWidth(b.after) + lineWidth(b.right)
     case 'map':
       return b.layout.columns
+    case 'input':
+      return INDENT + width(b.label) + 1 + Math.max(width(b.placeholder), width(b.value))
     case 'keys':
       return b.keys.reduce((n, k) => n + keyWidth(k), 0) + (b.keys.length + (b.tail.length > 0 ? 1 : 0) - 1) * 3 + lineWidth(b.tail) + INDENT
   }
@@ -102,7 +118,7 @@ const innerOf = (columns: number) => Math.max(1, columns - INDENT * 2)
 function header(i: FrameInput, inner: number): Block {
   const state = i.isWorking ? { g: GLYPH.working, word: 'WORKING', tone: 'accent' as const } : { g: GLYPH.idle, word: 'IDLE', tone: 'label' as const }
   const after: Line = [seg(` ${state.word}`, state.tone)]
-  if (i.loop != null) after.push(seg(`  ${GLYPH.loop} loop ×${i.loop.count}`, 'loop', true))
+  if (i.loop != null) after.push(seg(`  ${GLYPH.loop} loop ×${i.loop.count}`, 'loop', true), ...(i.loop.severity !== undefined && i.loop.severity !== 'info' ? [seg(` ${i.loop.severity.toUpperCase()}`, i.loop.severity === 'critical' ? 'block' : 'loop')] : []))
   const right: Line = [seg(fmtElapsed(i.now - i.session.startedAt), 'label')]
   // The right part gives way first: the clock goes before the state does.
   const room = inner + INDENT - width(MARK.text) - MARK_GAP - 1 - lineWidth(after)
@@ -131,10 +147,14 @@ export function exampleFolder(repo: readonly string[]): string | null {
   return best
 }
 
+/** The fence's rules: the full set when given, else the allow list. */
+export const rulesFor = (i: Pick<FrameInput, 'fence' | 'rules'>): FenceRules => i.rules ?? { allow: [...i.fence], deny: [], strict: false }
+
 function fenceLine(i: FrameInput, inner: number): Line {
   const head = seg('FENCE  ', 'label')
   const total = inner + INDENT
-  if (i.fence.length === 0) {
+  const rules = rulesFor(i)
+  if (!isFenceOn(rules)) {
     const folder = exampleFolder(i.repo)
     const hints = [
       ...(folder !== null ? [`No fence · /fence ${folder} or press f`] : []),
@@ -146,10 +166,10 @@ function fenceLine(i: FrameInput, inner: number): Line {
     const hint = hints.find(h => width(h) <= room) ?? end(hints[hints.length - 1] ?? '', room)
     return [head, seg(hint, 'label')]
   }
-  const blocked = i.session.activity.filter(r => r.isBlocked).length
+  const blocked = i.session.totals?.blocked ?? i.session.activity.filter(r => r.isBlocked).length
   const right: Line = blocked > 0 ? [seg(`${GLYPH.blocked} ${fmtInt(blocked)} blocked`, 'block')] : []
   const room = total - width(head.t) - (right.length > 0 ? lineWidth(right) + 2 : 0)
-  return spread([head, seg(middle(i.fence.join(' · '), room), 'text')], right, total)
+  return spread([head, seg(middle(`${rulesText(rules)}${rules.strict ? ' · strict' : ''}`, room), 'text')], right, total)
 }
 
 /** One ACTIVITY row, exactly `inner` wide. */
@@ -228,6 +248,9 @@ export function frame(i: FrameInput): Frame {
     return { shape, columns, pal, blocks, map: null }
   }
 
+  if (i.view === 'timeline') return { shape, columns, pal, blocks: [...blocks, ...timelineBlocks(i, inner, columns, shape)], map: null }
+  if (i.view === 'report') return { shape, columns, pal, blocks: [...blocks, ...reportBlocks(i, inner, columns)], map: null }
+
   // The rows between the fixed lines: ACTIVITY gets what it has to show (up
   // to a floor), the map takes the richest form that fits the rest, and any
   // row still free stays with the map, never between ACTIVITY and SESSION.
@@ -235,16 +258,16 @@ export function frame(i: FrameInput): Frame {
   const actWant = Math.max(1, i.session.activity.length)
   const actFloor = Math.max(1, Math.min(actWant, ACTIVITY_FLOOR, room - 1))
   blocks.push({ kind: 'line', line: rule('MAP', columns) })
-  const tree = buildTree(i.repo, i.session.files)
+  const tree = cachedTree(i.repo, i.session.files, i.ignore ?? [])
   let map: MapLayout | null = null
   let mapRows = 1
   if (treeSize(tree) === 0) {
     blocks.push(hintLine('Map is empty · files appear as Claude touches them', inner))
   } else {
-    map = planMap(tree, i.session.files, room - actFloor, columns, i.fence)
+    map = cachedPlan(tree, i.session.files, room - actFloor, columns, rulesFor(i).allow)
     // Rows ACTIVITY has no calls for go to the map as air between folders.
     mapRows = map.rows + spaceOut(map, room - map.rows - Math.min(actWant, room - map.rows))
-    blocks.push({ kind: 'map', layout: map, cells: mapCells(map, i.session.files, i.now, pal) })
+    blocks.push({ kind: 'map', layout: map, cells: mapCells(map, i.session.files, i.now, pal, recentFolders(i.session.files, i.now)) })
   }
   blocks.push({ kind: 'line', line: indent(legend(inner, map?.step ?? 1)) })
   const activityRows = Math.max(1, Math.min(actWant, room - mapRows))
@@ -260,26 +283,131 @@ export function frame(i: FrameInput): Frame {
   blocks.push({
     kind: 'keys',
     keys: [
-      { id: 'fence', hotkey: 'f', label: i.fence.length > 0 ? 'unfence' : 'fence' },
+      { id: 'fence', hotkey: 'f', label: isFenceOn(rulesFor(i)) ? 'unfence' : 'fence' },
       { id: 'mode', hotkey: 'm', label: 'mode' },
+      { id: 'view', hotkey: 'v', label: 'timeline' },
     ],
     tail: [seg('esc', 'label')],
   })
   return { shape, columns, pal, blocks, map }
 }
 
+// The timeline view: every call in order, searched, filtered, repeats folded.
+
+const STATUS_GLYPH = { ok: GLYPH.ok, error: GLYPH.fail, blocked: GLYPH.blocked, running: GLYPH.ellipsis } as const
+
+/** One timeline entry, exactly `inner` wide or less. */
+export function timelineLine(e: TimelineEntry, inner: number, shape: Shape): Line {
+  const isWide = shape === 'wide'
+  const clockW = isWide ? 8 : 5
+  const toolW = isWide ? 7 : 6
+  const rightW = 7
+  const r = e.last
+  const count = e.count > 1 ? ` ×${e.count}` : ''
+  const targetW = Math.max(1, inner - clockW - 1 - 2 - toolW - 1 - width(count) - 1 - rightW)
+  const note = e.status === 'error' && r.errText !== undefined ? ` · ${r.errText}` : r.files !== undefined && e.status === 'ok' && r.kind === 'bash' ? ` → ${r.files.join(', ')}` : ''
+  const tone: Tone = e.status === 'blocked' ? 'block' : e.status === 'error' ? 'loop' : 'text'
+  const right: Line =
+    e.status === 'blocked' ? [seg(padL(`${GLYPH.blocked} fence`, rightW), 'block')] : e.status === 'error' ? [seg(padL('error', rightW), 'loop')] : [seg(padL(fmtDur(e.ms), rightW), e.ms === null ? 'text' : 'label')]
+  return clip(
+    [
+      seg(fmtClock(r.at, isWide), 'label'),
+      seg(' ', 'label'),
+      seg(`${STATUS_GLYPH[e.status]} `, e.status === 'ok' ? 'label' : tone),
+      seg(padR(end(r.tool, toolW), toolW), 'label'),
+      seg(' ', 'label'),
+      seg(padR(middle(`${r.target}${note}`, targetW), targetW), tone),
+      seg(count, 'loop'),
+      seg(' ', 'label'),
+      ...right,
+    ],
+    inner,
+  )
+}
+
+const FILTER_WORD: Record<AfterglowFilter, string> = { all: 'all', reads: 'reads', edits: 'edits', shell: 'shell', errors: 'errors', blocked: 'blocked' }
+
+function timelineBlocks(i: FrameInput, inner: number, columns: number, shape: Shape): Block[] {
+  const filter = i.filter ?? 'all'
+  const query = i.query ?? ''
+  const entries = timeline(i.session, filter, query)
+  const shown = entries.reduce((n, e) => n + e.count, 0)
+  const out: Block[] = []
+  out.push({ kind: 'line', line: rule(`TIMELINE · ${FILTER_WORD[filter]} · ${fmtInt(shown)} ${shown === 1 ? 'call' : 'calls'}`, columns) })
+  out.push({ kind: 'input', key: 'query', label: 'find', placeholder: 'a file name, e.g. Button.tsx', value: query })
+  // Rows: header and fence, rule and search, rule and keys: 6 fixed; the rest are calls.
+  let room = Math.max(1, Math.floor(i.rows) - 6)
+  for (const f of fileSummaries(i.session.files, query, Math.min(2, Math.max(0, room - 2)))) {
+    const parts = [`${f.reads} read`, `${f.edits} edit`, ...(f.blocks > 0 ? [`${f.blocks} refused`] : []), ...(f.created ? ['created'] : []), `last ${fmtClock(f.at, false)}`]
+    out.push({ kind: 'line', line: indent(clip([seg(middle(f.file, Math.max(8, inner - 40)), 'text'), seg(`  ${parts.join(' · ')}`, 'label')], inner)) })
+    room--
+  }
+  if (entries.length === 0) {
+    const why = i.session.activity.length === 0 ? QUIET : query !== '' ? `Nothing matches "${end(query, 24)}" · clear the search or press c` : `No ${FILTER_WORD[filter]} calls yet · press c for another filter`
+    out.push(hintLine(why, inner))
+    room--
+  }
+  const list = entries.slice(-Math.max(0, room))
+  for (const e of list) out.push({ kind: 'line', line: indent(timelineLine(e, inner, shape)) })
+  for (let n = list.length; n < room; n++) out.push(blank())
+  out.push({ kind: 'line', line: rule('', columns) })
+  out.push({
+    kind: 'keys',
+    keys: [
+      { id: 'filter', hotkey: 'c', label: `filter: ${FILTER_WORD[filter]}` },
+      { id: 'view', hotkey: 'v', label: 'report' },
+      // A narrow pane keeps `v`, which comes back round to the map.
+      ...(inner >= 50 ? [{ id: 'map', hotkey: 'b', label: 'map' }] : []),
+    ],
+    tail: [seg('esc', 'label')],
+  })
+  return out
+}
+
+// The report view: the session report so far, as lines.
+
+function reportBlocks(i: FrameInput, inner: number, columns: number): Block[] {
+  const out: Block[] = []
+  let room = Math.max(1, Math.floor(i.rows) - 2 - 2)
+  const lines = (i.report ?? []).filter(l => !l.startsWith('# ') && !l.startsWith('_'))
+  // Skip the blank after each heading; keep blanks between sections out of a small pane.
+  const rows: Block[] = []
+  for (const l of lines) {
+    if (l.startsWith('## ')) rows.push({ kind: 'line', line: rule(l.slice(3).toUpperCase(), columns) })
+    else if (l.trim() !== '') rows.push({ kind: 'line', line: indent([seg(end(l.replace(/^- /, ''), inner), l.startsWith('  ') ? 'label' : 'text')]) })
+  }
+  if (rows.length === 0) rows.push(hintLine('Nothing to report yet', inner))
+  if (rows.length > room) {
+    rows.length = Math.max(0, room - 1)
+    rows.push(hintLine('… /afterglow report prints all of it', inner))
+  }
+  out.push(...rows)
+  room -= rows.length
+  for (let n = 0; n < room; n++) out.push(blank())
+  out.push({ kind: 'line', line: rule('', columns) })
+  out.push({
+    kind: 'keys',
+    keys: [
+      { id: 'git', hotkey: 'g', label: 'git' },
+      { id: 'view', hotkey: 'v', label: 'map' },
+    ],
+    tail: [seg('esc', 'label')],
+  })
+  return out
+}
+
 // The band above the prompt and the status line.
 
-export function bandLine(i: Pick<FrameInput, 'session' | 'fence' | 'loop'>, columns: number): Line {
+export function bandLine(i: Pick<FrameInput, 'session' | 'fence' | 'loop' | 'rules'>, columns: number): Line {
   const last = currentCall(i.session)
   const left: Line = [seg(`${GLYPH.working} WORKING`, 'accent', true)]
   // A loop outranks the fence: it is what to look at now.
   const fence: Line =
     i.loop != null
       ? [seg(`${GLYPH.loop} loop `, 'loop', true), seg(`${i.loop.tool} ×${i.loop.count}`, 'loop')]
-      : i.fence.length === 0
+      : !isFenceOn(rulesFor(i))
         ? [seg('fence off', 'label')]
-        : [seg('fence ', 'label'), seg('✓ ', 'text'), seg(i.fence.join(' · '), 'text')]
+        : [seg('fence ', 'label'), seg('✓ ', 'text'), seg(rulesText(rulesFor(i)), 'text')]
   const fenceW = lineWidth(fence) + 5
   if (last === undefined) return clip([...left, seg('  ·  ', 'line'), ...fence], columns)
   const room = columns - lineWidth(left) - 2 - width(last.tool) - 1 - fenceW

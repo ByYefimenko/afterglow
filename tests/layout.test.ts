@@ -208,3 +208,35 @@ test('the fence hint names a real folder of the repo, the biggest one', () => {
   expect(exampleFolder(['README.md', '.github/ci.yml', 'hooks/a.ts', 'hooks/b.ts', 'tests/a.ts'])).toBe('hooks')
   expect(exampleFolder(['README.md'])).toBeNull()
 })
+
+for (const view of ['timeline', 'report'] as const) {
+  for (const columns of [40, 64, 100]) {
+    for (const rows of [16, 30]) {
+      test(`the ${view} view fits ${columns}×${rows} and fills it`, () => {
+        const report = ['# t', '## Activity', '- Tool calls: 5', '- Files read: 1 · edited: 2', '## Fence', '- No fence was set.', ...Array.from({ length: 40 }, (_, n) => `- line ${n}`)]
+        const f = frame(input(columns, rows, { view, query: view === 'timeline' ? 'Button' : '', report }))
+        for (const b of f.blocks) expect(blockWidth(b)).toBeLessThanOrEqual(columns)
+        expect(f.blocks.reduce((n, b) => n + blockRows(b), 0)).toBe(rows)
+      })
+    }
+  }
+}
+
+test('the timeline folds repeats and marks failures and refusals', () => {
+  const s = newSession(NOW)
+  const call = (n: number, tool: string, input: Record<string, unknown>, o: { isError?: boolean; isBlocked?: boolean } = {}) => {
+    beginCall(s, { id: `t${n}`, at: NOW + n * 1000, tool, input, cwd: '/demo', agent: null })
+    endCall(s, { id: `t${n}`, tool, at: NOW + n * 1000, ms: 10, isError: o.isError === true || o.isBlocked === true, isBlocked: o.isBlocked, errorText: o.isError ? 'Error: boom' : undefined })
+  }
+  call(0, 'Read', { file_path: '/demo/a.ts' })
+  call(1, 'Read', { file_path: '/demo/a.ts' })
+  call(2, 'Bash', { command: 'make' }, { isError: true })
+  call(3, 'Edit', { file_path: '/demo/b.ts' }, { isBlocked: true })
+  const f = frame(input(100, 20, { session: s, view: 'timeline' }))
+  const text = f.blocks.map(textOf).join('\n')
+  expect(text).toContain('a.ts')
+  expect(text).toContain('×2')
+  expect(text).toContain('! Bash')
+  expect(text).toContain('Error: boom')
+  expect(text).toContain('✕ fence')
+})

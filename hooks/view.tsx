@@ -13,6 +13,8 @@ export type Kit = {
   Box: Elements['desktop']['Box']
   Text: Elements['desktop']['Text']
   Button: Elements['desktop']['Button']
+  /** The search field; a surface without it shows the query as text. */
+  Input?: Elements['desktop']['Input']
   Raster?: Elements['terminal']['Raster']
 }
 
@@ -21,6 +23,8 @@ export const PULSE_KEY = 'pulse'
 export const MARK_KEY = 'mark'
 
 export type Press = (id: string) => void
+/** Typing in a field: its key and its whole text. */
+export type Type = (key: string, text: string) => void
 
 /** The WORKING dot's color at `now`: a slow breath between ink and line. */
 export function pulseColor(now: number, pal: Palette): number {
@@ -56,8 +60,8 @@ function paintLine(kit: Kit, pal: Palette, line: Line) {
   )
 }
 
-function paintBlock(kit: Kit, f: Frame, b: Block, now: number, press: Press) {
-  const { Box, Text, Button, Raster } = kit
+function paintBlock(kit: Kit, f: Frame, b: Block, now: number, press: Press, type: Type) {
+  const { Box, Text, Button, Raster, Input } = kit
   const pal = f.pal
   switch (b.kind) {
     case 'line':
@@ -105,6 +109,9 @@ function paintBlock(kit: Kit, f: Frame, b: Block, now: number, press: Press) {
         </Box>
       )
     }
+    case 'input':
+      if (Input === undefined) return paintLine(kit, pal, [{ t: ` ${b.label}: ${b.value === '' ? b.placeholder : b.value}`, tone: 'label' }])
+      return <Input key={b.key} label={` ${b.label}`} placeholder={b.placeholder} value={b.value} submitLabel="find" onInput={(text: string) => type(b.key, text)} onSubmit={(text: string) => type(b.key, text)} />
     case 'keys':
       return (
         <Box flexDirection="row">
@@ -124,9 +131,9 @@ function paintBlock(kit: Kit, f: Frame, b: Block, now: number, press: Press) {
   }
 }
 
-export function Pane({ kit, f, now, press }: { kit: Kit; f: Frame; now: number; press: Press }) {
+export function Pane({ kit, f, now, press, type = () => {} }: { kit: Kit; f: Frame; now: number; press: Press; type?: Type }) {
   const { Box } = kit
-  return <Box flexDirection="column">{f.blocks.map(b => paintBlock(kit, f, b, now, press))}</Box>
+  return <Box flexDirection="column">{f.blocks.map(b => paintBlock(kit, f, b, now, press, type))}</Box>
 }
 
 export function Band({ kit, pal, line }: { kit: Kit; pal: Palette; line: Line }) {
