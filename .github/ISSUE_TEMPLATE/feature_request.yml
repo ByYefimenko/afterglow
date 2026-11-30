@@ -1,0 +1,21 @@
+name: Feature request
+description: Something afterglow should show, warn about or guard
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What were you trying to see or prevent while Claude worked?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: checkboxes
+    id: local
+    attributes:
+      label: Fit
+      options:
+        - label: It works locally, with no network request and no model call

@@ -1,7 +1,7 @@
 {
   "name": "afterglow",
-  "version": "0.3.0",
-  "description": "See where Claude works. Fence where it shouldn't. A live repo map, a task fence and a loop signal inside Claude Code.",
+  "version": "0.4.0",
+  "description": "See where Claude works. Fence where it shouldn't. Know when it's stuck. A live repo map, a timeline, a task fence, loop detection and session reports inside Claude Code.",
   "author": {
     "name": "Viacheslav Yefimenko"
   },
@@ -12,7 +12,9 @@
     "fence",
     "panel",
     "repo-map",
+    "timeline",
     "loop-detection",
+    "session-report",
     "theme"
   ],
   "types": "./types/index.d.ts",
